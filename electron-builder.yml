@@ -1,0 +1,26 @@
+appId: com.mihoyo.hoyounified
+productName: 米Hoyo启动器
+afterPack: scripts/after-pack.cjs
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**/*
+  - resources/**/*
+win:
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+portable:
+  artifactName: "米Hoyo启动器-便携版-${version}.exe"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: 米Hoyo启动器
+  artifactName: "米Hoyo启动器-安装包-${version}.exe"

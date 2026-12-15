@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build & packaging outputs
+out/
+dist/
+coverage/
+
+# Internal workspace handoff notes
+docs/HANDOFF.md
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.idea/

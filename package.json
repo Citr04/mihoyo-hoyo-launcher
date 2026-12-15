@@ -1,7 +1,7 @@
 {
   "name": "mihoyo-hoyo-launcher",
   "productName": "米Hoyo启动器",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "米哈游国服与国际服（HoYoPlay）复合桌面启动器",
   "main": "./out/main/index.js",
   "scripts": {

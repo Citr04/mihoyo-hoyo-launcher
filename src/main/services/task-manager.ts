@@ -1,4 +1,5 @@
 import type { DownloadTaskProgress, HypBranchInfo, HypGamePackageInfo, Region } from '../../shared/types'
+import { compareVersionStrings } from './hyp-client'
 import { SophonEngine, type TaskControl } from './sophon-engine'
 import { ArchiveDownloader } from './archive-downloader'
 
@@ -108,7 +109,20 @@ export class DownloadTaskManager {
         throw new Error('当前游戏未提供 Sophon 资源清单，暂不支持按块校验修复')
       }
 
+      if (mode === 'predownload' && branchInfo?.main?.package_id) {
+        throw new Error('当前版本暂无可用的官方预下载资源')
+      }
+
       const pkg = mode === 'predownload' ? packageInfo?.preDownload : packageInfo?.main
+      if (
+        mode === 'predownload' &&
+        pkg &&
+        packageInfo?.main?.version &&
+        compareVersionStrings(pkg.version, packageInfo.main.version) <= 0
+      ) {
+        throw new Error('当前版本暂无可用的官方预下载资源')
+      }
+
       if (pkg && pkg.gamePackages.length > 0) {
         await this.archive.runArchiveInstall({
           franchiseKey,

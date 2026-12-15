@@ -53,6 +53,59 @@ export function extractFranchiseKey(biz: string): string {
   return normalized
 }
 
+export function compareVersionStrings(a: string, b: string): number {
+  const normalize = (v: string): string[] =>
+    v
+      .trim()
+      .replace(/^v/i, '')
+      .split(/[._-]/)
+      .filter(Boolean)
+
+  const pa = normalize(a)
+  const pb = normalize(b)
+  const len = Math.max(pa.length, pb.length)
+  for (let i = 0; i < len; i++) {
+    const sa = pa[i] ?? '0'
+    const sb = pb[i] ?? '0'
+    const na = /^\d+$/.test(sa) ? Number(sa) : NaN
+    const nb = /^\d+$/.test(sb) ? Number(sb) : NaN
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+      if (na !== nb) return na > nb ? 1 : -1
+    } else if (sa !== sb) {
+      return sa.localeCompare(sb)
+    }
+  }
+  return 0
+}
+
+export function resolveGameVersions(
+  branch?: HypBranchInfo,
+  pkg?: HypGamePackageInfo,
+  installedVersion?: string | null
+): { latestVersion: string | null; preDownloadVersion: string | null } {
+  const hasSophonMain = Boolean(branch?.main?.tag)
+  const latestVersion = hasSophonMain ? branch!.main!.tag : (pkg?.main?.version ?? null)
+
+  // If the game is served by Sophon (getGameBranches), never fall back to legacy
+  // getGamePackages pre_download which may contain stale historical versions.
+  let preDownloadVersion = hasSophonMain
+    ? (branch?.pre_download?.tag ?? null)
+    : (pkg?.preDownload?.version ?? null)
+
+  if (preDownloadVersion) {
+    if (latestVersion && compareVersionStrings(preDownloadVersion, latestVersion) <= 0) {
+      preDownloadVersion = null
+    } else if (
+      installedVersion &&
+      compareVersionStrings(preDownloadVersion, installedVersion) <= 0
+    ) {
+      preDownloadVersion = null
+    }
+  }
+
+  return { latestVersion, preDownloadVersion }
+}
+
 interface HypApiResponse<T> {
   retcode: number
   message: string

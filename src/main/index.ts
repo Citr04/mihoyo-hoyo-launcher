@@ -9,7 +9,7 @@ import type {
   UnifiedGameEntry
 } from '../shared/types'
 import { ConfigStore } from './services/config-store'
-import { HypClient } from './services/hyp-client'
+import { HypClient, resolveGameVersions } from './services/hyp-client'
 import { inspectLocalGameDir, scanInstalledGamesOnWindows } from './services/game-scanner'
 import { GameLauncher } from './services/game-launcher'
 import { DownloadTaskManager } from './services/task-manager'
@@ -60,26 +60,32 @@ async function buildUnifiedCatalog(forceRefresh = false): Promise<UnifiedGameEnt
     const branch = branches.get(meta.id)
     const pkg = pkgs.get(meta.id)
 
-    const latestVersion = branch?.main?.tag ?? pkg?.main?.version ?? null
-    const preDownloadVersion = branch?.pre_download?.tag ?? pkg?.preDownload?.version ?? null
-
     const savedPath = configStore.getInstallPath(entry.franchiseKey, region)
     let installedVersion: string | null = null
     let executablePath: string | null = null
     let status: UnifiedGameEntry['localState']['status'] = 'not_installed'
 
-    if (savedPath) {
-      const inspected = inspectLocalGameDir(savedPath, entry.franchiseKey, region)
-      if (inspected.valid && inspected.executablePath) {
-        installedVersion = inspected.installedVersion
-        executablePath = inspected.executablePath
-        if (gameLauncher.isRunning(entry.franchiseKey, region)) {
-          status = 'running'
-        } else if (latestVersion && installedVersion && installedVersion !== latestVersion) {
-          status = 'update_available'
-        } else {
-          status = 'ready'
-        }
+    const inspected = savedPath
+      ? inspectLocalGameDir(savedPath, entry.franchiseKey, region)
+      : null
+    if (inspected?.valid && inspected.executablePath) {
+      installedVersion = inspected.installedVersion
+      executablePath = inspected.executablePath
+    }
+
+    const { latestVersion, preDownloadVersion } = resolveGameVersions(
+      branch,
+      pkg,
+      installedVersion
+    )
+
+    if (executablePath) {
+      if (gameLauncher.isRunning(entry.franchiseKey, region)) {
+        status = 'running'
+      } else if (latestVersion && installedVersion && installedVersion !== latestVersion) {
+        status = 'update_available'
+      } else {
+        status = 'ready'
       }
     }
 
